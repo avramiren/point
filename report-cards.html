@@ -6,7 +6,7 @@
   <title>Report Cards | Avrami</title>
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="site-menu.css">
-  <script src="admin-common.js?v=report-cards-20261220"></script>
+  <script src="admin-common.js?v=report-cards-20261228"></script>
 </head>
 <body class="report-cards-page">
   <aside id="site-menu" class="site-menu" aria-label="Site menu">
@@ -36,6 +36,7 @@
         <label for="report-card-student">Student
           <select id="report-card-student"></select>
         </label>
+        <button id="generate-report-cards" class="small-button" type="button">Generate report cards</button>
         <button id="print-report-card" class="small-button" type="button">Print / Save as PDF</button>
       </div>
       <article id="report-card-paper" class="report-card-paper" aria-labelledby="report-card-student-name">
@@ -56,7 +57,17 @@
       </article>
     </section>
   </main>
-  <script src="report-cards.js?v=report-cards-20261220"></script>
+  <dialog id="generate-report-dialog" class="grade-editor-dialog" aria-labelledby="generate-report-heading">
+    <form method="dialog">
+      <h2 id="generate-report-heading">Generate report cards?</h2>
+      <p class="intro">Generate report cards by averaging each student's daily grades for each subject and term?</p>
+      <div class="dashboard-actions">
+        <button id="cancel-report-generation" class="small-button" type="submit" value="cancel">Not now</button>
+        <button id="confirm-report-generation" class="small-button" type="submit" value="generate">Yes, generate</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="report-cards.js?v=report-cards-20261228"></script>
   <script src="site-menu.js"></script>
 </body>
 </html>

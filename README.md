@@ -25,10 +25,11 @@ the lesson, then review the pending ticks with Finish lesson before confirming
 the deductions. Pending ticks and balances are saved in the current browser.
 Open the chart from the Class Chart link on Home. Manage is for editing student
 names and IDs; it does not change desk positions.
-The Class Chart also lets you enter percentage grades for Math, Science, Grammar,
-and Reading across four terms. The Report Cards page shows all terms for a selected
-student and supports printing or saving as a PDF. Grades are stored with the roster
-in the current browser.
+The Class Chart also lets you enter daily percentage grades for Math, Science,
+Grammar, and Reading. Choose the date, 1st or 2nd period, and one of two terms.
+The Report Cards page asks before generating cards; generated grades average all
+daily grades by subject and term for each student, and can be printed or saved
+as a PDF. Grades are stored with the roster in the current browser.
 
 ## GitHub Pages
 

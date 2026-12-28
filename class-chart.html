@@ -6,7 +6,7 @@
   <title>Class Chart | Avrami</title>
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="site-menu.css">
-  <script src="admin-common.js?v=report-cards-20261220"></script>
+  <script src="admin-common.js?v=report-cards-20261228"></script>
 </head>
 <body>
   <aside id="site-menu" class="site-menu" aria-label="Site menu">
@@ -35,6 +35,12 @@
       <div id="classroom-view">
         <p class="intro">Each student earns 1 point per calendar day; missed days catch up when this page is reopened. Mark one tick during class, then review before deducting at lesson end.</p>
         <div class="grade-toolbar">
+          <label for="grade-date">Date
+            <input id="grade-date" type="date">
+          </label>
+          <label for="grade-period">Period
+            <select id="grade-period"></select>
+          </label>
           <label for="grade-term">Grading period
             <select id="grade-term"></select>
           </label>
@@ -83,7 +89,7 @@
       </form>
     </dialog>
   </main>
-  <script src="class-chart.js?v=report-cards-20261220"></script>
+  <script src="class-chart.js?v=report-cards-20261228"></script>
   <script src="site-menu.js"></script>
 </body>
 </html>

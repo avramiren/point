@@ -1,8 +1,10 @@
 (() => {
-  const { state, gradeSubjects, gradeTerms } = window.AvramiAdmin;
+  const { state, gradeSubjects, gradeTerms, gradePeriods } = window.AvramiAdmin;
   if (!state) return;
 
   const classChartBody = document.querySelector("#class-chart-body");
+  const gradeDateInput = document.querySelector("#grade-date");
+  const gradePeriodSelect = document.querySelector("#grade-period");
   const gradeTermSelect = document.querySelector("#grade-term");
   const classroomView = document.querySelector("#classroom-view");
   const lessonReview = document.querySelector("#lesson-review");
@@ -22,7 +24,9 @@
 
     state.roster.forEach((person, index) => {
       const count = state.pendingTicks[person.id] || 0;
-      const currentGrades = person.grades?.[gradeTermSelect.value] || {};
+      const currentGrades = person.dailyGrades?.[gradeTermSelect.value]?.[gradeDateInput.value]?.[
+        gradePeriodSelect.value
+      ] || {};
       const desk = document.createElement("article");
       desk.className = "student-desk";
       desk.setAttribute("role", "listitem");
@@ -44,7 +48,8 @@
       ).length;
       const gradeSummary = document.createElement("p");
       gradeSummary.className = "grade-summary";
-      gradeSummary.textContent = `${gradeTermSelect.value}: ${gradesEntered}/${gradeSubjects.length} grades`;
+      gradeSummary.textContent =
+        `${gradeDateInput.value}, ${gradePeriodSelect.value}: ${gradesEntered}/${gradeSubjects.length} grades`;
 
       const tickActions = document.createElement("div");
       tickActions.className = "desk-tick-actions";
@@ -71,8 +76,10 @@
   function openGradeEditor(person) {
     activeGradeMemberId = person.id;
     const term = gradeTermSelect.value;
-    const currentGrades = person.grades?.[term] || {};
-    gradeEditorHeading.textContent = `${person.name} - ${term}`;
+    const date = gradeDateInput.value;
+    const period = gradePeriodSelect.value;
+    const currentGrades = person.dailyGrades?.[term]?.[date]?.[period] || {};
+    gradeEditorHeading.textContent = `${person.name} - ${date} - ${period} (${term})`;
     gradeEditorFields.replaceChildren();
 
     gradeSubjects.forEach((subject) => {
@@ -117,7 +124,11 @@
       grades[input.dataset.subject] = grade;
     }
 
-    member.grades[gradeTermSelect.value] = grades;
+    const term = gradeTermSelect.value;
+    const date = gradeDateInput.value;
+    const period = gradePeriodSelect.value;
+    member.dailyGrades[term][date] ||= {};
+    member.dailyGrades[term][date][period] = grades;
     state.saveRoster();
     gradeEditorDialog.close();
     renderClassChart();
@@ -133,7 +144,22 @@
     option.textContent = term;
     gradeTermSelect.append(option);
   });
+  gradePeriods.forEach((period) => {
+    const option = document.createElement("option");
+    option.value = period;
+    option.textContent = period;
+    gradePeriodSelect.append(option);
+  });
   gradeTermSelect.value = gradeTerms[0];
+  gradePeriodSelect.value = gradePeriods[0];
+  const today = new Date();
+  gradeDateInput.value = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+  gradeDateInput.addEventListener("change", renderClassChart);
+  gradePeriodSelect.addEventListener("change", renderClassChart);
   gradeTermSelect.addEventListener("change", renderClassChart);
 
   function createTickButton(person, count) {

@@ -29,7 +29,8 @@
     { name: "Tchiprout, Yair Yosef", points: 0 }
   ];
   const gradeSubjects = ["Math", "Science", "Grammar", "Reading"];
-  const gradeTerms = ["Term 1", "Term 2", "Term 3", "Term 4"];
+  const gradeTerms = ["Term 1", "Term 2"];
+  const gradePeriods = ["1st Period", "2nd Period"];
   const avramiMemberId = "0240341";
   const memberIdMigrationKey = "avramiMemberIdMigrationV1";
 
@@ -40,11 +41,16 @@
     ]));
   }
 
+  function createEmptyDailyGrades() {
+    return Object.fromEntries(gradeTerms.map((term) => [term, {}]));
+  }
+
   function normalizeGrades(grades) {
     const savedGrades = grades && typeof grades === "object" && !Array.isArray(grades)
       ? grades
       : {};
-    return Object.fromEntries(gradeTerms.map((term) => {
+    const termsToNormalize = [...new Set([...gradeTerms, ...Object.keys(savedGrades)])];
+    return Object.fromEntries(termsToNormalize.map((term) => {
       const savedTerm = savedGrades[term] && typeof savedGrades[term] === "object"
         ? savedGrades[term]
         : {};
@@ -66,6 +72,42 @@
     }));
   }
 
+  function normalizeDailyGrades(dailyGrades) {
+    const savedGrades = dailyGrades && typeof dailyGrades === "object" && !Array.isArray(dailyGrades)
+      ? dailyGrades
+      : {};
+    return Object.fromEntries(gradeTerms.map((term) => {
+      const savedTerm = savedGrades[term] && typeof savedGrades[term] === "object"
+        ? savedGrades[term]
+        : {};
+      const normalizedDates = {};
+
+      Object.entries(savedTerm).forEach(([date, savedDay]) => {
+        if (localDateTimestamp(date) === null || !savedDay || typeof savedDay !== "object") return;
+
+        const normalizedPeriods = {};
+        gradePeriods.forEach((period) => {
+          const savedPeriod = savedDay[period] && typeof savedDay[period] === "object"
+            ? savedDay[period]
+            : {};
+          normalizedPeriods[period] = Object.fromEntries(gradeSubjects.map((subject) => {
+            const value = savedPeriod[subject];
+            const hasGrade = typeof value === "number" ||
+              (typeof value === "string" && value.trim() !== "");
+            const grade = hasGrade ? Number(value) : Number.NaN;
+            return [
+              subject,
+              Number.isFinite(grade) && grade >= 0 && grade <= 100 ? grade : null
+            ];
+          }));
+        });
+        normalizedDates[date] = normalizedPeriods;
+      });
+
+      return [term, normalizedDates];
+    }));
+  }
+
   function generateMemberId(usedIds = new Set()) {
     let id;
     do {
@@ -84,6 +126,7 @@
         id: isAvrami ? avramiMemberId : generateMemberId(usedIds),
         isKeeper: false,
         grades: createEmptyGrades(),
+        dailyGrades: createEmptyDailyGrades(),
         purchases: []
       };
     });
@@ -124,6 +167,7 @@
           points: Math.max(0, Number(person.points) || 0),
           isKeeper: person.isKeeper === true,
           grades: normalizeGrades(person.grades),
+          dailyGrades: normalizeDailyGrades(person.dailyGrades),
           purchases: Array.isArray(person.purchases)
             ? person.purchases
               .filter((purchase) =>
@@ -250,6 +294,7 @@
     isSignedIn,
     state: isSignedIn ? createState() : null,
     gradeSubjects,
-    gradeTerms
+    gradeTerms,
+    gradePeriods
   };
 })();
