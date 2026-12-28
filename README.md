@@ -34,9 +34,10 @@ in the current browser.
 
 The repository includes a GitHub Actions workflow that deploys this static demo
 to GitHub Pages whenever changes are pushed to `main`, or when the workflow is
-run manually. The site is public. The sign-in page contains demo credentials,
-and roster data is included in the client-side code; this is not a secure
-production application.
+run manually. To enable publishing, open the repository's **Settings → Pages**
+and set **Build and deployment → Source** to **GitHub Actions**. The site is
+public. The sign-in page contains demo credentials, and roster data is included
+in the client-side code; this is not a secure production application.
 
 Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
 the purchase; points are deducted and purchase history is saved per member in that browser. History appears
